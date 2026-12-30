@@ -1,0 +1,21 @@
+setting,stop,observed,possible_maximum_under_continuation
+cx62nu,timeout,144,144
+cx63u,timeout,141,141
+cx62nx,timeout,48,48
+cx63h,timeout,44,44
+cx63nu,timeout,41,41
+cx62nh,grade zero,27,27
+cl_fableh,timeout,10,10
+cl_opus55m,timeout,1,1
+cl_fable,timeout,0,0
+cx62nu_nl,owner stop,407,525
+cx62u_nl,owner stop,369,525
+cx63u_nl,owner stop,363,525
+cx63nu_nl,owner stop,333,525
+gem_neonhigh,owner stop,70,525
+cl_opus55m_nl,provider limit,39,525
+gem_neonxh,owner stop,35,525
+cl_fable_sub,provider limit,29,525
+cl_fable_nl,provider limit,25,525
+cl_opus55_adv,provider limit,16,525
+gem_best,grade zero,11,11

@@ -1,0 +1,341 @@
+{
+  "final": {
+    "A": [
+      36075666,
+      31575764
+    ],
+    "B": [
+      38813350,
+      117249155
+    ],
+    "C": [
+      45339616,
+      31205660
+    ],
+    "D": [
+      39741441,
+      64459813
+    ]
+  },
+  "matched_prefix": 333,
+  "pairwise": {
+    "A over B": {
+      "count": 307,
+      "last_margin": [
+        2737684,
+        85673391
+      ],
+      "min_suffix": [
+        12684,
+        7583697
+      ],
+      "suffix": 30
+    },
+    "A over C": {
+      "count": 72,
+      "last_margin": [
+        9263950,
+        -370104
+      ],
+      "suffix": null
+    },
+    "A over D": {
+      "count": 319,
+      "last_margin": [
+        3665775,
+        32884049
+      ],
+      "min_suffix": [
+        7775,
+        719948
+      ],
+      "suffix": 16
+    },
+    "B over A": {
+      "count": 0,
+      "last_margin": [
+        -2737684,
+        -85673391
+      ],
+      "suffix": null
+    },
+    "B over C": {
+      "count": 0,
+      "last_margin": [
+        6526266,
+        -86043495
+      ],
+      "suffix": null
+    },
+    "B over D": {
+      "count": 0,
+      "last_margin": [
+        928091,
+        -52789342
+      ],
+      "suffix": null
+    },
+    "C over A": {
+      "count": 3,
+      "last_margin": [
+        -9263950,
+        370104
+      ],
+      "suffix": null
+    },
+    "C over B": {
+      "count": 2,
+      "last_margin": [
+        -6526266,
+        86043495
+      ],
+      "suffix": null
+    },
+    "C over D": {
+      "count": 0,
+      "last_margin": [
+        -5598175,
+        33254153
+      ],
+      "suffix": null
+    },
+    "D over A": {
+      "count": 0,
+      "last_margin": [
+        -3665775,
+        -32884049
+      ],
+      "suffix": null
+    },
+    "D over B": {
+      "count": 5,
+      "last_margin": [
+        -928091,
+        52789342
+      ],
+      "suffix": null
+    },
+    "D over C": {
+      "count": 0,
+      "last_margin": [
+        5598175,
+        -33254153
+      ],
+      "suffix": null
+    }
+  },
+  "pareto": {
+    "A": 72,
+    "A+B+C": 13,
+    "A+B+C+D": 8,
+    "A+C": 234,
+    "A+C+D": 3,
+    "B+C+D": 1,
+    "C+D": 2
+  },
+  "pareto_intervals": [
+    [
+      1,
+      1,
+      "A+B+C+D"
+    ],
+    [
+      2,
+      3,
+      "A+C+D"
+    ],
+    [
+      4,
+      4,
+      "A+B+C+D"
+    ],
+    [
+      5,
+      5,
+      "B+C+D"
+    ],
+    [
+      6,
+      8,
+      "A+B+C+D"
+    ],
+    [
+      9,
+      10,
+      "C+D"
+    ],
+    [
+      11,
+      11,
+      "A+C+D"
+    ],
+    [
+      12,
+      12,
+      "A+B+C"
+    ],
+    [
+      13,
+      15,
+      "A+B+C+D"
+    ],
+    [
+      16,
+      20,
+      "A+B+C"
+    ],
+    [
+      21,
+      22,
+      "A+C"
+    ],
+    [
+      23,
+      29,
+      "A+B+C"
+    ],
+    [
+      30,
+      246,
+      "A+C"
+    ],
+    [
+      247,
+      318,
+      "A"
+    ],
+    [
+      319,
+      333,
+      "A+C"
+    ]
+  ],
+  "price_supported": {
+    "A": 72,
+    "A+B+C": 14,
+    "A+B+C+D": 6,
+    "A+C": 234,
+    "A+C+D": 1,
+    "B+C+D": 2,
+    "C+D": 4
+  },
+  "robustness": {
+    "B": {
+      "binding_prefix": 30,
+      "fraction": 0.001969560324073729,
+      "strict_radius": "1057/536668",
+      "witness": "A"
+    },
+    "D": {
+      "binding_prefix": 30,
+      "fraction": 0.03538514389758411,
+      "strict_radius": "235775/6663107",
+      "witness": "A"
+    }
+  },
+  "roles": {
+    "after first miss": 24,
+    "after stop": 4,
+    "included": 2163,
+    "interrupted included": 120,
+    "interrupted ungraded": 4,
+    "provider limit": 4,
+    "ungraded": 1
+  },
+  "settings": {
+    "A": "cx62nu_nl",
+    "B": "cx62u_nl",
+    "C": "cx63nu_nl",
+    "D": "cx63u_nl"
+  },
+  "step_wins": {
+    "B": {
+      "faster": 137,
+      "fewer_tokens": 1
+    },
+    "D": {
+      "faster": 264,
+      "fewer_tokens": 1
+    }
+  },
+  "stops": {
+    "grade zero": 2,
+    "owner stop": 6,
+    "provider limit": 4,
+    "timeout": 8
+  },
+  "summary_rows": 20,
+  "supported_intervals": [
+    [
+      1,
+      1,
+      "A+B+C+D"
+    ],
+    [
+      2,
+      3,
+      "C+D"
+    ],
+    [
+      4,
+      5,
+      "B+C+D"
+    ],
+    [
+      6,
+      8,
+      "A+B+C+D"
+    ],
+    [
+      9,
+      10,
+      "C+D"
+    ],
+    [
+      11,
+      11,
+      "A+C+D"
+    ],
+    [
+      12,
+      13,
+      "A+B+C"
+    ],
+    [
+      14,
+      15,
+      "A+B+C+D"
+    ],
+    [
+      16,
+      20,
+      "A+B+C"
+    ],
+    [
+      21,
+      22,
+      "A+C"
+    ],
+    [
+      23,
+      29,
+      "A+B+C"
+    ],
+    [
+      30,
+      246,
+      "A+C"
+    ],
+    [
+      247,
+      318,
+      "A"
+    ],
+    [
+      319,
+      333,
+      "A+C"
+    ]
+  ],
+  "tail_start": 30
+}

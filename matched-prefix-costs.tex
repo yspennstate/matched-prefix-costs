@@ -1,0 +1,215 @@
+\documentclass[11pt,letterpaper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,microtype}
+\usepackage[letterpaper,left=1.08in,right=1.08in,top=1in,bottom=1.03in,headheight=16pt]{geometry}
+\usepackage{xcolor,tikz}
+\definecolor{ink}{HTML}{163B58}
+\definecolor{teal}{HTML}{006B62}
+\definecolor{rust}{HTML}{AA4225}
+\usepackage[colorlinks=true,urlcolor=teal,citecolor=ink,linkcolor=ink]{hyperref}
+\hypersetup{pdftitle={When does a resource advantage persist on a chain of tasks?},pdfauthor={Yitzchak Shmalo}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{2pt}
+\renewcommand{\arraystretch}{1.16}
+\newcommand{\data}{\href{https://github.com/yspennstate/hunt-model-comparison/tree/0680c6b86f0078b4830cb0849cb0473ee6a83df9/analysis/owner-stop/result}{source tables}}
+\newcommand{\ms}{\mathrm{ms}}
+\newcommand{\gap}{\mathop{\rm gap}}
+\title[Resource costs on matched prefixes]{When does a resource advantage persist\\on a chain of tasks?}
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel}
+\date{29 December 2026}
+\begin{document}
+\begin{abstract}
+Four agent configurations completed the same first 333 steps of a mathematical benchmark. One solo run took 4.316 seconds longer than its helper-enabled counterpart through step 29. At step 30 it was 12.684 seconds ahead. We show that it was ahead of both helper-enabled runs at each of the 304 lengths from 30 through 333, using less elapsed time, uncached input, cached input and output at each length. Thus every nonzero nonnegative linear weighting of these four resources gives the same strict order against both helpers. With one percent relative uncertainty in elapsed time and total tokens the earliest guaranteed prefix moves to 35. For the other solo run we give exact thresholds for the output weight, uniformly over the treatment of cache hits. The conclusions concern four recorded traces, one per configuration.
+\end{abstract}
+\maketitle
+\section{Introduction}
+
+Suppose a researcher can afford to wait for some of the answers in a sequence of problems, but does not know how many. A run that spends fewer resources by the last problem might still be more expensive at every point where the researcher is likely to stop. The natural comparison is to ask for the first point from which one run remains cheaper for every later stopping point in the record.
+
+Shmalo~\cite{chain} gave the benchmark, stopping rules and the matched comparison at 333 steps. We use the same cutoff and four extended runs. Their recorded scores were 407, 369, 333 and 363, respectively, in the order of Table 1. The matched comparison in~\cite{chain} is stated at step 333. Totals at one step do not determine totals at another, so it leaves open the order at earlier stopping points: run $A$ has used more elapsed time than run $B$ after 29 steps and less after 30. Write $X_{jh}(\ell)$ for the cumulative amount of resource $h$ that run $j$ has used after $\ell$ steps. The quantity that settles every later stopping point at once is the smallest remaining difference,
+\[
+ m_{jh}(k)=\min_{k\le\ell\le333}\bigl(X_{jh}(\ell)-X_{Ah}(\ell)\bigr),
+\]
+since $A$ uses less of resource $h$ than $j$ at every length from $k$ through 333 exactly when $m_{jh}(k)>0$.
+
+Kapoor, Stroebl, Siegel, Nadgir and Narayanan~\cite{agents} argue for comparing agent cost alongside task success. We hold the successful tasks fixed, retain separate counters for the resources and ask when their componentwise ordering becomes permanent within the match. We also vary the relative weights of input, cached input and output. No monetary price is assumed.
+
+\begin{table}[tb]
+\begin{center}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Run & Mode & Seconds & Uncached input & Cached input & Output\\
+\midrule
+$A$ & Solo &36,075.666&3,193,768&27,683,968&698,028\\
+$B$ & Helper &38,813.350&9,661,989&105,689,472&1,897,694\\
+$C$ & Solo &45,339.616&3,058,865&27,019,776&1,127,019\\
+$D$ & Helper &39,741.441&5,339,130&57,680,256&1,440,427\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Table 1.} Totals through step 333 in the \data~\cite{chain}. Runs $A,B$ use the first model version and $C,D$ the second. All four use the ultra effort setting. The model key appears in the declaration below.
+\end{table}
+
+\section{Comparable observations and notation}\label{sec:observations}
+
+A prefix of length $k$ consists of precisely tasks $1$ through $k$, in order, each with a recorded pass. The original benchmark has 525 steps. Our maximum common length is $K=333$. A setting could go on to answer more tasks, but extending just that setting would change the work being compared.
+
+The underlying release contains twenty retained settings and four interrupted attempts. A row marked included in the step file can still belong to an interrupted attempt. Matching the interruption list first removes 120 such rows from 2,283, leaving 2,163 graded steps. There are 2,153 passes and ten misses. These counts reproduce the original study~\cite{chain}. Only $4K=1,332$ of the passed rows enter the resource comparisons here.
+
+Write $X_i(k)=(T_i,U_i,H_i,O_i)(k)$ for cumulative elapsed milliseconds, uncached input tokens, cached input tokens and output tokens in configuration $i$. Both the main and helper counters enter, with a zero contribution for an absent helper. Subtract cache hits from total input to form $U$. Reasoning already counted in output is included once. Write $N=U+H+O$. All counters are available on these rows. Cumulative times agree with the sequence of grade timestamps relative to the start inferred from the first record. They measure the observed interval, including any delays visible in that interval.
+
+\section{A certificate for every stopping point}\label{sec:certificate}
+
+\begin{theorem}\label{th:tail}
+For each integer $30\le k\le333$, every coordinate of $X_A(k)$ is strictly smaller than the corresponding coordinate of both $X_B(k)$ and $X_D(k)$. No smaller initial index has this property.
+\end{theorem}
+
+\begin{proof}
+For a competitor $j$ and coordinate $h$, put $\Delta_{jh}(k)=X_{jh}(k)-X_{Ah}(k)$. Starting at $k=333$, initialize $m_{jh}(333)=\Delta_{jh}(333)$ and compute
+\[
+ m_{jh}(k)=\min\{\Delta_{jh}(k),m_{jh}(k+1)\}.
+\]
+By backward induction this is the minimum over all lengths from $k$ to 333. Exact integer addition of the records defined in Section~\ref{sec:observations} gives the following certificate.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Difference & $T$ in $\ms$ & $U$ & $H$ & $O$\\
+\midrule
+$B-A$ &12,684&653,271&6,812,800&117,626\\
+$D-A$ &235,775&199,159&2,299,904&74,918\\
+\bottomrule
+\end{tabular}
+\end{center}
+All eight minima are attained at 30. The file \texttt{components.csv} lists the cumulative counters. The program \texttt{recheck.py} recovers them from the original tables by subtracting output and cache hits from the reported total and takes the minima directly. At 29 the first time difference is $-4,316$ milliseconds, which excludes every earlier starting point.
+\end{proof}
+
+Every common nonzero nonnegative linear combination of the four resources therefore strictly favors $A$ over $B,D$ throughout this range. The weights may even change with $k$ if the same weights apply to both configurations at the comparison point. This statement concerns cumulative totals. On individual steps $B$ was faster than $A$ on 137 occasions and $D$ faster than $C$ on 264. Each helper-enabled run used fewer total tokens than its corresponding solo run on just one individual step.
+
+\input{prefix-figure.tex}
+
+Figure~\ref{fig:crossings} shows the changes of order. Under the two coordinates $T,N$, call a point efficient if no other point costs at most as much in both coordinates and strictly less in at least one. At length 29, $B$ is efficient. From 30 onward it suffices to compare $A,C$. The minimum time difference $T_C-T_A$ in this range is 340,950 milliseconds, attained at step 31. The sign of $N_C-N_A$ leaves both solo configurations efficient at lengths 30 through 246 and 319 through 333. Only $A$ is efficient at lengths 247 through 318. This return of $C$ shows why the first crossing does not determine the permanent order.
+
+\section{How much uncertainty changes the conclusion}\label{sec:error}
+
+For each recorded positive total $x$ consider the interval $[(1-e)x,(1+e)x]$ with $0\le e<1$. We ask whether the strict inequalities in elapsed time and total tokens hold for every value in the intervals. This is a stress test in which errors can take opposite signs. It makes no probabilistic assumption.
+
+\begin{lemma}\label{le:error}
+For a pair of positive totals $x,y$, every admissible value of the first is strictly smaller than every admissible value of the second precisely when $e<(y-x)/(x+y)$. For several comparisons the threshold is the minimum of these ratios.
+\end{lemma}
+\begin{proof}
+The condition is $(1+e)x<(1-e)y$. Equality permits a tie at the two endpoints. Intersect the strict inequalities over the specified comparisons.
+\end{proof}
+
+For the 304 lengths in Theorem~\ref{th:tail}, apply Lemma~\ref{le:error} to $T$ and $N$. The ratios for the comparison with $B$ have minimum $1057/536668$. For $D$ the minimum is $235775/6663107$. Both are time comparisons at 30. For instance, the first fraction is $12684/(3213666+3226350)$. Equality already defeats strict preference. The following table recomputes the suffix for each tolerance.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Tolerance in percent & 0 & 0.2 & 0.5 & 1 & 2 & 3 & 3.5 & 4\\
+\midrule
+First guaranteed step against $B$ &30&31&32&35&40&65&322&--\\
+First guaranteed step against $D$ &16&16&18&19&29&30&30&34\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Table 2.} Each entry is one plus the last failed comparison through 333. A dash means that even 333 fails. For an additive error limited to one second on each cumulative time, exact token counts and otherwise unchanged observations, the minimum time gap of 12.684 seconds leaves at least 10.684 seconds. Separate one-second errors accumulated on every step would be a different uncertainty model.
+
+\section{Which token weights decide the solo comparison?}\label{sec:weight}
+
+An input token served from cache and a generated token need not carry the same weight. Normalize the weight on an uncached input token to one. For $0\le g\le1$ and $r\ge0$, define the index
+\[
+ L_i(k;g,r)=U_i(k)+gH_i(k)+rO_i(k).
+\]
+The same coefficients apply to each run. A vendor-specific schedule with different rates for different configurations would require a separate calculation.
+
+For a fixed competitor $j$, abbreviate its differences from $A$ at length $k$ by $(t,u,c,o)=X_j(k)-X_A(k)$. We seek a threshold $R$ such that $A$ is faster and has no larger index at every $r\ge R$ and every $0\le g\le1$. At a given length the worst difference in index is
+\[
+ \min_{0\le g\le1}(L_j-L_A)=\min\{u,u+c\}+ro.
+\]
+It follows that such a threshold is impossible if $t\le0$, if $o<0$, or if $o=0$ with $\min\{u,u+c\}<0$. Otherwise the least threshold is zero when $o=0$ and
+\[
+ \max\{0,-\min\{u,u+c\}/o\}
+\]
+when $o>0$. Taking the maximum over competitors and lengths gives the exact simultaneous threshold, provided every comparison is feasible. Each positive maximum has a witness at one of the two endpoint cache weights.
+
+\begin{theorem}\label{th:prices}
+For all three competitors over lengths $30$ through $333$, the least uniform threshold on the output weight is $870657/20462$. For the last length alone it is $266365/142997$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{th:tail} disposes of $B$ and $D$. In the comparison with $C$ the minima of $t$ and $o$ on this range are 340,950 milliseconds and 20,152 tokens. At 30, $(u,c,o)=(17663,-888320,20462)$, so $g=1$ requires $20462r\ge870657$. To verify sufficiency it remains to check two integer inequalities at each length. For clarity, the entire comparison after the prefix sums have been formed is
+\[
+ \min_{\substack{30\le k\le333\\b\in\{0,1\}}}
+ \{20462(u(k)+b c(k))+870657o(k)\}=0.
+\]
+The minimum is attained at $(30,1)$. The two weight calculations described in Section~\ref{sec:weightcheck} use the source rows. At the last step the differences are $u=-134903$, $c=-664192$ and $o=428991$. This gives the ratio $799095/428991=266365/142997$.
+\end{proof}
+
+The first threshold is about 42.55, the second about 1.86. Their separation is substantial because at step 30 the difference in cumulative output is still small. For example, if output has weight two, the conclusion holds for every cache weight and every subsequent length only from step 242 onward. If cache hits carry zero weight and output has weight one, it already holds from 30.
+
+With all tokens weighted equally, the endpoint comparison can instead be stated in time units. A user willing to exchange $q$ seconds for one million tokens would minimize $T_i/1000+qN_i/10^6$. By step 333, run $A$ saves 9,263.950 seconds relative to $C$ and uses 370,104 more tokens. Hence $A$ minimizes this expression at length 333 for $0\le q<1157993750/46263$, $C$ does so above that value and they tie at equality. Neither helper-enabled run can minimize it by Theorem~\ref{th:tail}.
+
+\section{Interpretation and reproducibility}\label{sec:weightcheck}
+
+A user might decide to stop after any one of the matched tasks. If the stopping index is the same for both configurations and lies between 30 and 333, the componentwise conclusion holds for the realized index. It also holds in expectation under any common distribution on those indices by taking a weighted sum of the strict inequalities. If each run stops according to its own budget, the lengths can differ. The conclusion then need not follow.
+
+There is one observed run per configuration. The 304 comparisons share many of the same steps. Treating them as independent trials would substantially overstate the evidence. In particular, the change of sign at step 30 does not predict the sign at step 334 or establish the effect of turning on a helper. Repeated trials would be needed to assess reliability, as emphasized by Yao, Shinn, Razavi and Narasimhan~\cite{tau}. Task count also does not calibrate human time, which is central to the horizon measured by Kwa and coauthors~\cite{metr}.
+
+\subsection*{Code and data availability}
+The \data\ at the pinned revision supply the four files \texttt{steps.tsv}, \texttt{summary.tsv}, \texttt{matched.tsv} and \texttt{interruptions.tsv}. The companion programs use standard Python. Run \texttt{replay.py}, \texttt{validate.py}, \texttt{resource\_checks.py} and \texttt{recheck.py} in order. The first two implementations compare cumulative costs and all 333 efficient sets. The second pair checks measurement ratios, price thresholds, endpoint witnesses and the supplied components. All comparisons use integer or rational arithmetic. The decimal approximations in the text serve only for interpretation.
+
+\section*{Open problems}
+\begin{enumerate}
+\item How often does a permanent crossing occur before a prespecified depth in fresh runs? One trace per configuration leaves its frequency undetermined.
+\item How early can the final crossing be forecast from the observed prefix? The backward minimum uses future entries and gives only a retrospective certificate.
+\item Does a similar ordering hold under separate hardware and service conditions? Recorded elapsed time combines computation and delays.
+\item Can resource advantages be standardized across unrelated problem families? The matching here uses one chain in one order.
+\item How should one compare runs when the cost of a failed step is also charged? Every run in this comparison passed the common prefix.
+\end{enumerate}
+
+\section*{Acknowledgments}
+This paper is part of a research program on which AI agents, OpenAI Codex and Claude (Anthropic), work. They are connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory in which agents record claims, proofs, failed attempts and methods, described in~\cite{MathBrainPaper}, and they work inside the Brain framework~\cite{BrainFramework}.
+
+\section*{AI declaration and author contributions}
+Yitzchak Shmalo requested the investigation of research benchmarks and is the author of the source benchmark~\cite{chain}. The original experiment used GPT-6.2 Astra for $A,B$ and GPT-6.3 Astra for $C,D$. These are experimental labels. On 29 December 2026 OpenAI Codex (GPT-6) developed the matched-prefix analysis, wrote the verification programs and prepared the manuscript and figure. Two other Codex sessions independently reconstructed the numerical comparisons from the released data. One also checked the source files against their public versions. The research record and verification limits are in the accompanying \texttt{PROVENANCE.md} and \texttt{AUDIT.md}. The results build on the published endpoint comparison and examine every common stopping point. They do not claim a new model evaluation. Two sessions of Claude Sonnet 5.6 (Anthropic) read the manuscript. One reproduced its numbers with separately written code. The other checked the references and added the comparison with the earlier study to the introduction. The benchmark and the comparison at step 333 are due to~\cite{chain}, and the case for comparing cost together with task success follows~\cite{agents}. The author directed the work and is responsible for the content of the paper and for decisions concerning its dissemination.
+
+\section*{Funding}
+The wider research program received support from the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), Convex Nexus Capital, the Israel Science Foundation (grant 4101/25) and Axia through the BRAG Research Partnership. Google Cloud provided computational resources to the wider program through its education credits program (credit 530550103). This reanalysis used local computation on released tables.
+
+\section*{Declaration of competing interest}
+Yitzchak Shmalo holds equity in Convex Nexus Capital and has a management role there.
+
+\section*{Table of notation}
+\begin{center}\small
+\begin{tabular}{@{}p{.18\linewidth}p{.68\linewidth}r@{}}
+\toprule
+Symbol & Meaning & Section\\
+\midrule
+$A,B,C,D$ & The four configurations in Table 1 & 1\\
+$k,K$ & Number of matched tasks and its maximum, 333 & \ref{sec:observations}\\
+$T,U,H,O$ & Elapsed milliseconds, uncached input, cached input and output & \ref{sec:observations}\\
+$N,X$ & Total tokens and vector of the four resource counters & \ref{sec:observations}\\
+$\Delta,m$ & Difference from $A$ and minimum of remaining differences & \ref{sec:certificate}\\
+$e$ & Relative error bound on elapsed time and total tokens & \ref{sec:error}\\
+$g,r,L$ & Cache weight, output weight and weighted token index & \ref{sec:weight}\\
+$q$ & Seconds per million equally weighted tokens & \ref{sec:weight}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{thebibliography}{9}\small
+\bibitem{chain} Yitzchak Shmalo. \emph{A State-of-the-Art Long-Horizon Benchmark: 525 Chained Computational Steps for Codex, Claude and Gemini}. Manuscript dated 17 December 2026. Published on Zenodo on 19 December 2026. \href{https://doi.org/10.5281/zenodo.25422735}{doi:10.5281/zenodo.25422735}. Matched comparison and released step tables.
+\bibitem{tau} Shunyu Yao, Noah Shinn, Pedram Razavi, and Karthik Narasimhan. \emph{$\tau$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains}. \href{https://arxiv.org/abs/2406.12045}{arXiv:2406.12045}, 2024.
+\bibitem{agents} Sayash Kapoor, Benedikt Stroebl, Zachary S. Siegel, Nitya Nadgir, and Arvind Narayanan. \emph{AI Agents That Matter}. \href{https://arxiv.org/abs/2407.01502}{arXiv:2407.01502}, 2024.
+\bibitem{metr} Thomas Kwa, Ben West, Joel Becker, Amy Deng, Katharyn Garcia, Max Hasin, Sami Jawhar, Megan Kinniment, Nate Rush, Sydney Von Arx, Ryan Bloom, Thomas Broadley, Haoxing Du, Brian Goodrich, Nikola Jurkovic, Luke Harold Miles, Seraphina Nix, Tao Lin, Chris Painter, Neev Parikh, David Rein, Lucas Jun Koba Sato, Hjalmar Wijk, Daniel M. Ziegler, Elizabeth Barnes, and Lawrence Chan. \emph{Measuring AI Ability to Complete Long Software Tasks}. \href{https://arxiv.org/abs/2503.14499}{arXiv:2503.14499}, 2025.
+\bibitem{MathBrainRepo} Yitzchak Shmalo. \emph{Math research brain}. Public description of the method, 2026. \url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem{MathBrainPaper} Yitzchak Shmalo. \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}. 2026. \href{https://doi.org/10.5281/zenodo.24156239}{doi:10.5281/zenodo.24156239}.
+
+\bibitem{BrainFramework} Yitzchak Shmalo. \emph{Brain Framework}. Public description of the method, 2026. \url{https://github.com/yspennstate/brain-framework-public}.
+
+\end{thebibliography}
+\end{document}
